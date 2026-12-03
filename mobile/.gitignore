@@ -1,0 +1,8 @@
+node_modules/
+# Secrets: never commit these (they go in GitHub repository secrets)
+GoogleService-Info.plist
+google-services.json
+*.jks
+*.keystore
+*.p8
+play-service-account*.json

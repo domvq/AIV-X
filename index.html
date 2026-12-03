@@ -1007,11 +1007,12 @@ img,video,iframe,canvas,svg{max-width:100%}
    ===================================================================== */
 // 1) AIV X's own API: the Cloudflare Worker URL (aivx-worker.js) and AIV X's app key.
 //    The app key identifies AIV X to its API — it must match the AIVX_APP_KEY secret in the Worker.
-// 0) Running inside the AIV X iPhone app? (Capacitor). False on the website.
+// 0) Running inside the AIV X iPhone or Android app? (Capacitor). False on the website.
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const NP = NATIVE ? (window.Capacitor.Plugins || {}) : {};
-if(NATIVE) document.documentElement.classList.add("native-ios");
-// iPhone app: no purchases or upgrade offers for now (payments get added later with Apple In-App Purchase)
+const PLATFORM = NATIVE && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";   // "ios", "android" or "web"
+if(NATIVE) document.documentElement.classList.add("native-" + PLATFORM);
+// Phone apps: no purchases or upgrade offers for now (payments get added later with Apple In-App Purchase / Google Play Billing)
 const NO_PAY = NATIVE;
 if(NO_PAY) document.documentElement.classList.add("no-pay");
 const AIV_API_URL = "https://aivx-api.domhasaball.workers.dev";
@@ -1129,6 +1130,7 @@ const ICONS = {
   expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   up2:'<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 21H7"/>',
   down2:'<path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4 7a2 2 0 0 1-3-2l1-5H5a2 2 0 0 1-2-2.3l1.3-7A2 2 0 0 1 6.3 3H17"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   wave:'<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>',
   video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -1460,8 +1462,8 @@ $("agree").checked = LSX.get("aivx_agreed", "") === TERMS_VERSION;
 $("authGuest").onclick = () => { if(!agreed()) return; Auth.guest(); };
 $("agree").onchange = () => { if($("agree").checked){ $("agreeRow").classList.remove("need"); $("authErr").textContent = ""; } };
 document.querySelector('[data-prov="google"]').onclick = () => { if(agreed()) Auth.google(); };
-// Apple sign-in: shown in the iPhone app (App Store rule 4.8). To show it on the website too, set up Apple in Firebase and remove the NATIVE check.
-if(NATIVE) document.querySelector('[data-prov="apple"]').classList.remove("hidden");
+// Apple sign-in: shown in the iPhone app (App Store rule 4.8). To show it on the website or Android too, set up Apple in Firebase and change this check.
+if(PLATFORM === "ios") document.querySelector('[data-prov="apple"]').classList.remove("hidden");
 document.querySelector('[data-prov="apple"]').onclick = () => { if(agreed()) Auth.apple(); };
 document.querySelector('[data-prov="phone"]').onclick = () => { if(!agreed()) return; authShow("authPhoneStep"); $("phoneCodeWrap").classList.add("hidden"); $("authPhone").focus(); };
 function setEmailMode(m){
@@ -1784,7 +1786,7 @@ function msgEl(m){
     if(m.eco && !m.pending && !m.error) html += ecoHTML(m);
     if(m.error) html += `<div class="err-msg">${esc(m.error)}</div>`;
     if(!m.pending){
-      html += `<div class="actions"><button class="iconbtn" data-a="copy" title="Copy"><span data-i="copy"></span></button><button class="iconbtn" data-a="speak" title="Read aloud"><span data-i="speaker"></span></button><button class="iconbtn" data-a="regen" title="Regenerate"><span data-i="redo"></span></button><button class="iconbtn ${m.rating > 0 ? "on" : ""}" data-a="good" title="Good response"><span data-i="up2"></span></button><button class="iconbtn ${m.rating < 0 ? "on" : ""}" data-a="bad" title="Bad response"><span data-i="down2"></span></button></div>`;
+      html += `<div class="actions"><button class="iconbtn" data-a="copy" title="Copy"><span data-i="copy"></span></button><button class="iconbtn" data-a="speak" title="Read aloud"><span data-i="speaker"></span></button><button class="iconbtn" data-a="regen" title="Regenerate"><span data-i="redo"></span></button><button class="iconbtn ${m.rating > 0 ? "on" : ""}" data-a="good" title="Good response"><span data-i="up2"></span></button><button class="iconbtn ${m.rating < 0 ? "on" : ""}" data-a="bad" title="Bad response"><span data-i="down2"></span></button><button class="iconbtn" data-a="report" title="Report"><span data-i="flag"></span></button></div>`;
       if(m.memNote) html += `<div class="memchip"><span data-i="memory"></span>${esc(m.memNote)} <button data-a="mem">Manage</button></div>`;
     }
     el.innerHTML = html;
@@ -1817,6 +1819,7 @@ function msgAction(m, a, btn){
   if(a === "regen") regenerate(m);
   if(a === "good") rateMessage(m, 1);
   if(a === "bad") rateMessage(m, -1);
+  if(a === "report") reportMessage(m);
   if(a === "edit"){
     if(S.busy) return;
     const i = S.chat.messages.indexOf(m);
@@ -3526,6 +3529,30 @@ async function rateMessage(m, val){
   updateMsg(m, true); persistChat();
   if(improveOn()) try{ await Store.contribute(m.id, { owner:Store.uid, rating:m.rating, ratedAt:Date.now() }); }catch(e){}
   if(m.rating) toast(m.rating > 0 ? "Thanks for the feedback" : "Thanks. This helps AIV X improve.");
+}
+
+// Report an AI answer (Google Play's AI-generated content policy and App Store rule 1.2: people can flag
+// offensive output in the app). Saved to Firestore at users/{uid}/reports/{id}; guests get an email draft instead.
+function reportMessage(m){
+  const reasons = ["Offensive or hateful", "Sexual content", "Violence or self-harm", "Dangerous or illegal advice", "False or misleading", "Something else"];
+  const md = modal(`<div class="mh2"><h3>Report this answer</h3><button class="iconbtn" data-close><span data-i="x"></span></button></div>
+    <div class="mb"><p class="muted" style="margin-bottom:10px">What's wrong with it? The AI Verse team reviews every report.</p>
+    ${reasons.map((r, i) => `<label class="check" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="rpR" value="${i}" ${i ? "" : "checked"}> ${esc(r)}</label>`).join("")}
+    <textarea id="rpNote" rows="3" placeholder="More details (optional)" style="width:100%;margin-top:8px"></textarea></div>
+    <div class="mf"><button class="btn" data-close>Cancel</button><button class="btn primary" id="rpSend">Send report</button></div>`);
+  $("rpSend").onclick = async () => {
+    const pick = md.querySelector('input[name="rpR"]:checked');
+    const reason = reasons[pick ? +pick.value : 0], note = ($("rpNote").value || "").slice(0, 1000);
+    const text = String(splitThought(m.content || "").answer || m.content || "").slice(0, 4000);
+    const rep = { reason, note, text, msgId:m.id || "", chatId:(S.chat && S.chat.id) || "", platform:PLATFORM, at:Date.now() };
+    let saved = false;
+    if(!DEMO && fb && S.user && !S.user.guest){
+      try{ await fb.firestore().collection("users").doc(S.user.uid).collection("reports").add(rep); saved = true; }catch(e){ console.warn("report", e); }
+    }
+    closeModal();
+    if(saved){ m.rating = -1; updateMsg(m, true); persistChat(); toast("Thanks. Your report was sent."); return; }
+    location.href = "mailto:team@aiverse.it.com?subject=" + encodeURIComponent("AIV X report: " + reason) + "&body=" + encodeURIComponent((note ? note + "\n\n" : "") + "AI answer:\n" + text.slice(0, 1500));
+  };
 }
 
 /* ---------------- Interactive answers ---------------- */
@@ -7213,7 +7240,7 @@ async function pushSetup(){
       LSX.set("aivx_push_asked", true);
       const yes = await new Promise(res => {
         const m = modal(`<div class="mh2"><h3>Turn on notifications?</h3></div>
-          <div class="mb"><p class="muted">Get a notification when your agents finish a report, and hear about new AIV X features. You can turn this off anytime in your iPhone's Settings.</p></div>
+          <div class="mb"><p class="muted">Get a notification when your agents finish a report, and hear about new AIV X features. You can turn this off anytime in your phone's Settings.</p></div>
           <div class="mf"><button class="btn" id="pnNo">Not now</button><button class="btn primary" id="pnYes">Turn on</button></div>`);
         m.onclick = null;
         $("pnNo").onclick = () => { closeModal(); res(false); };
@@ -7226,13 +7253,24 @@ async function pushSetup(){
     const { token } = await FM.getToken();
     if(!token) return;
     await FM.subscribeToTopic({ topic:"all" }).catch(() => {});
-    await FM.subscribeToTopic({ topic:"ios" }).catch(() => {});
+    await FM.subscribeToTopic({ topic:PLATFORM }).catch(() => {});
     if(!DEMO && fb && !S.user.guest){
       const id = (await sha256(token)).slice(0, 32);
       await fb.firestore().collection("users").doc(S.user.uid).collection("devices").doc(id)
-        .set({ token, platform:"ios", updatedAt:Date.now() }, { merge:true }).catch(() => {});
+        .set({ token, platform:PLATFORM, updatedAt:Date.now() }, { merge:true }).catch(() => {});
     }
   }catch(e){ console.warn("push", e); }
+}
+// Android back button: close whatever is open first (menu, dialog, photo), then go back, then leave the app
+if(PLATFORM === "android" && NP.App){
+  NP.App.addListener("backButton", ev => {
+    const lb = $("lightbox");
+    if(typeof menuEl !== "undefined" && menuEl){ closeMenu(); return; }
+    if($("modal") && !$("cAgree")){ closeModal(); return; }
+    if(lb && !lb.classList.contains("hidden")){ lb.classList.add("hidden"); return; }
+    if(ev && ev.canGoBack){ history.back(); return; }
+    NP.App.minimizeApp ? NP.App.minimizeApp() : NP.App.exitApp();
+  });
 }
 // Tapping a notification: send "url" (a full link) or "app" (an app id like "study") in the notification's data
 if(NATIVE && NP.FirebaseMessaging){

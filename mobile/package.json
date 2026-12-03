@@ -1,14 +1,17 @@
 {
-  "name": "aivx-ios",
+  "name": "aivx-mobile",
   "version": "1.0.0",
   "private": true,
-  "description": "AIV X iOS app (Capacitor shell around aiv-x.com)",
+  "description": "AIV X iOS and Android apps (Capacitor shell around aiv-x.com)",
   "scripts": {
-    "sync": "cap sync ios"
+    "sync": "cap sync",
+    "sync:ios": "cap sync ios",
+    "sync:android": "cap sync android"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.6.0",
     "@capacitor-firebase/messaging": "^8.6.0",
+    "@capacitor/android": "^8.6.2",
     "@capacitor/app": "^8.0.0",
     "@capacitor/core": "^8.6.2",
     "@capacitor/haptics": "^8.0.0",

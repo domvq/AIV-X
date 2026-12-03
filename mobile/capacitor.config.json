@@ -16,6 +16,11 @@
     "backgroundColor": "#0a0a0b",
     "limitsNavigationsToAppBoundDomains": false
   },
+  "android": {
+    "backgroundColor": "#0a0a0b",
+    "allowMixedContent": false,
+    "captureInput": true
+  },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 600,

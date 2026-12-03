@@ -1,0 +1,117 @@
+# Builds the AIV X Android app (signed .aab for Google Play) in the cloud.
+# Run it from GitHub: Actions tab > "Android app" > Run workflow.
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64     the upload key (aivx-upload.jks) as base64 text
+#   ANDROID_KEYSTORE_PASSWORD   its password
+#   ANDROID_KEY_ALIAS           upload
+#   GOOGLE_SERVICES_JSON        the full text of google-services.json from Firebase (Android app com.aiverse.aivx)
+# Optional, only for "Upload to Google Play" (after your first manual upload):
+#   PLAY_SERVICE_ACCOUNT_JSON   the full text of a Google Cloud service account key with access in Play Console
+name: Android app
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version shown on Google Play (like 1.0.0)"
+        type: string
+        default: "1.0.0"
+      upload:
+        description: "Upload to Google Play (only after the first .aab was uploaded by hand)"
+        type: boolean
+        default: false
+      track:
+        description: "Google Play track"
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install Capacitor and sync the Android project
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Add Firebase config and the upload key
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then echo "::error::Add the GOOGLE_SERVICES_JSON secret (google-services.json from Firebase)."; exit 1; fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" | tr -d '\r' > android/app/google-services.json
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("android/app/google-services.json"))
+          pkgs = [c["client_info"]["android_client_info"]["package_name"] for c in d.get("client", [])]
+          if "com.aiverse.aivx" not in pkgs:
+              print("::error::google-services.json has no Android app com.aiverse.aivx (found: %s). Add that Android app in Firebase and download the file again." % pkgs); sys.exit(1)
+          web = [o for c in d["client"] for o in c.get("oauth_client", []) if o.get("client_type") == 3]
+          if not web:
+              print("::warning::google-services.json has no web OAuth client, so Google sign-in won't work. Turn on Google in Firebase > Authentication > Sign-in method, add your SHA-1 keys, and download the file again.")
+          print("google-services.json looks good.")
+          PY
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then echo "::error::Add the ANDROID_KEYSTORE_BASE64 secret (the upload key)."; exit 1; fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/aivx-upload.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/aivx-upload.jks" >> "$GITHUB_ENV"
+
+      - name: Show the upload key's fingerprints (add the SHA-1 to Firebase)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          keytool -list -v -keystore "$ANDROID_KEYSTORE_FILE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "${ANDROID_KEY_ALIAS:-upload}" | grep -E "SHA1|SHA256" \
+            || { echo "::error::The keystore password or alias is wrong. Check ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS."; exit 1; }
+
+      - name: Build the signed app bundle (.aab)
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease \
+            -PversionCode=${{ github.run_number }} \
+            -PversionName="${{ inputs.version_name }}"
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          cp "$AAB" "$GITHUB_WORKSPACE/AIVX-${{ inputs.version_name }}-${{ github.run_number }}.aab"
+          echo "Built version ${{ inputs.version_name }} (version code ${{ github.run_number }})."
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: aivx-android-aab
+          path: AIVX-*.aab
+          if-no-files-found: error
+
+      - name: Upload to Google Play
+        if: ${{ inputs.upload }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.aiverse.aivx
+          releaseFiles: AIVX-*.aab
+          track: ${{ inputs.track }}
+          status: draft
