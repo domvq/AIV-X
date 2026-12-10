@@ -945,6 +945,7 @@ img,video,iframe,canvas,svg{max-width:100%}
       <button class="modechip" id="modeChip"><span id="modeName"></span><span data-i="chev"></span></button>
       <div class="appctl hidden" id="appCtl">
         <button class="cbtn copbtn" id="copilotBtn" title="Show or hide AIV X"><span data-i="sidebar"></span><span class="lbl">AIV X copilot</span></button>
+        <button class="iconbtn" id="appReport" title="Report AI content"><span data-i="flag"></span></button>
         <a class="iconbtn" id="appNewTab" target="_blank" rel="noopener" title="Open app in a new tab"><span data-i="expand"></span></a>
         <button class="iconbtn" id="appClose" title="Close app"><span data-i="x"></span></button>
       </div>
@@ -3531,29 +3532,40 @@ async function rateMessage(m, val){
   if(m.rating) toast(m.rating > 0 ? "Thanks for the feedback" : "Thanks. This helps AIV X improve.");
 }
 
-// Report an AI answer (Google Play's AI-generated content policy and App Store rule 1.2: people can flag
-// offensive output in the app). Saved to Firestore at users/{uid}/reports/{id}; guests get an email draft instead.
-function reportMessage(m){
+// Report AI content (Google Play's AI-generated content policy and App Store rule 1.2: people can flag
+// offensive output without leaving the app). Used by chat answers, the AI Verse apps (they send a "report"
+// message through aiv-connect.js) and the flag button shown while an app is open.
+// Saved to Firestore at users/{uid}/reports/{id}; people who aren't signed in get an email draft instead.
+function openReport(o){
+  o = o || {};
   const reasons = ["Offensive or hateful", "Sexual content", "Violence or self-harm", "Dangerous or illegal advice", "False or misleading", "Something else"];
-  const md = modal(`<div class="mh2"><h3>Report this answer</h3><button class="iconbtn" data-close><span data-i="x"></span></button></div>
-    <div class="mb"><p class="muted" style="margin-bottom:10px">What's wrong with it? The AI Verse team reviews every report.</p>
+  const what = o.appName ? ` from ${esc(o.appName)}` : "";
+  const md = modal(`<div class="mh2"><h3>${esc(o.title || "Report AI content")}</h3><button class="iconbtn" data-close><span data-i="x"></span></button></div>
+    <div class="mb"><p class="muted" style="margin-bottom:10px">What's wrong with this AI content${what}? The AI Verse team reviews every report and uses them to improve our filters.</p>
     ${reasons.map((r, i) => `<label class="check" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="rpR" value="${i}" ${i ? "" : "checked"}> ${esc(r)}</label>`).join("")}
-    <textarea id="rpNote" rows="3" placeholder="More details (optional)" style="width:100%;margin-top:8px"></textarea></div>
+    <textarea id="rpNote" rows="3" placeholder="${o.text ? "More details (optional)" : "What did you see? (optional)"}" style="width:100%;margin-top:8px"></textarea></div>
     <div class="mf"><button class="btn" data-close>Cancel</button><button class="btn primary" id="rpSend">Send report</button></div>`);
   $("rpSend").onclick = async () => {
     const pick = md.querySelector('input[name="rpR"]:checked');
     const reason = reasons[pick ? +pick.value : 0], note = ($("rpNote").value || "").slice(0, 1000);
-    const text = String(splitThought(m.content || "").answer || m.content || "").slice(0, 4000);
-    const rep = { reason, note, text, msgId:m.id || "", chatId:(S.chat && S.chat.id) || "", platform:PLATFORM, at:Date.now() };
+    const text = String(o.text || "").slice(0, 4000);
+    const rep = { reason, note, text, source:o.source || "chat", app:o.app || "", screen:String(o.screen || "").slice(0, 80),
+      image:String(o.image || "").slice(0, 1000), msgId:o.msgId || "", chatId:(S.chat && S.chat.id) || "", platform:PLATFORM, at:Date.now() };
     let saved = false;
     if(!DEMO && fb && S.user && !S.user.guest){
       try{ await fb.firestore().collection("users").doc(S.user.uid).collection("reports").add(rep); saved = true; }catch(e){ console.warn("report", e); }
     }
     closeModal();
-    if(saved){ m.rating = -1; updateMsg(m, true); persistChat(); toast("Thanks. Your report was sent."); return; }
-    location.href = "mailto:team@aiverse.it.com?subject=" + encodeURIComponent("AIV X report: " + reason) + "&body=" + encodeURIComponent((note ? note + "\n\n" : "") + "AI answer:\n" + text.slice(0, 1500));
+    if(saved){ if(o.onSaved) o.onSaved(); toast("Thanks. Your report was sent."); return; }
+    location.href = "mailto:team@aiverse.it.com?subject=" + encodeURIComponent("AIV X report: " + reason) + "&body=" + encodeURIComponent((note ? note + "\n\n" : "") + (o.appName ? "App: " + o.appName + "\n" : "") + (text ? "AI content:\n" + text.slice(0, 1500) : ""));
   };
 }
+function reportMessage(m){
+  openReport({ title:"Report this answer", source:"chat", msgId:m.id || "",
+    text:String(splitThought(m.content || "").answer || m.content || ""),
+    onSaved:() => { m.rating = -1; updateMsg(m, true); persistChat(); } });
+}
+function appInfo(id){ return APPS.find(a => a.id === id) || null; }
 
 /* ---------------- Interactive answers ---------------- */
 const UI_RULES = `INTERACTIVE ANSWERS — when it genuinely helps, you may include interactive blocks: a fenced code block with one of these exact tags, containing valid JSON only (double quotes).
@@ -6855,6 +6867,13 @@ window.addEventListener("message", async e => {
     if(S.chat && S.chat.messages.length && S.openApp === d.app) persistChat();
     return;
   }
+  // An AI Verse app asked to report something it showed (Report button added by aiv-connect.js)
+  if(d.type === "report"){
+    const a = appInfo(d.app);
+    openReport({ title:"Report AI content", source:"app", app:String(d.app || ""), appName:a ? a.name : String(d.app || "this app"),
+      text:String(d.text || ""), screen:d.screen, image:/^https?:/.test(String(d.image || "")) ? d.image : "" });
+    return;
+  }
   if(!S.user) return;
   if(d.type === "pull"){ try{ reply(d.id, await Store.getAppData(d.app)); }catch(err){ reply(d.id, null, err.message); } return; }
   if(d.type === "push"){ try{ await Store.setAppData(d.app, d.at, d.data); Link.synced = "saved"; renderLink(); reply(d.id, true); }catch(err){ reply(d.id, null, err.message); } return; }
@@ -6895,6 +6914,7 @@ $("copHide").onclick = () => toggleCopilot(false);
 $("copFab").onclick = () => toggleCopilot(true);
 $("copNew").onclick = () => newChat();
 $("appClose").onclick = () => closeApp();
+$("appReport").onclick = () => { const a = appInfo(S.openApp); openReport({ title:"Report AI content", source:"app", app:S.openApp || "", appName:a ? a.name : "this app" }); };
 
 /* ---------------- PROJECTS ---------------- */
 function editProject(p){
