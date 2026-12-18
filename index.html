@@ -486,7 +486,7 @@ th.sortable:hover{color:var(--text)}
 .actions .iconbtn.on{color:var(--text);background:var(--bg3)}
 /* ---- voice mode ---- */
 .voice{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px}
-.vm-top{position:absolute;top:max(16px,calc(env(safe-area-inset-top) + 8px));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.vm-top{position:absolute;top:max(16px,calc(var(--safe-area-inset-top, env(safe-area-inset-top)) + 8px));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
 .vm-nat{font-weight:400;font-size:13px;color:var(--text2);display:flex;gap:6px;align-items:center}
 .vm-orb{width:150px;height:150px;border-radius:50%;background:var(--text);display:flex;align-items:center;justify-content:center;transition:transform .3s}
 .vm-orb span{width:56px;height:56px;border-radius:50%;background:var(--bg)}
@@ -537,7 +537,7 @@ th.sortable:hover{color:var(--text)}
   .input,textarea,select,#input{font-size:16px!important}
   .iconbtn{width:40px;height:40px}
   .navitem .kbd,#shareBtn{display:none!important}
-  .topbar{padding:8px 8px;padding-top:max(8px,env(safe-area-inset-top));min-height:52px}
+  .topbar{padding:8px 8px;padding-top:max(8px,var(--safe-area-inset-top, env(safe-area-inset-top)));min-height:52px}
   /* message box: just  +   mic   voice-or-send */
   #modelBtn{display:none!important}
   #buildBtn .lbl{display:inline!important}
@@ -547,7 +547,7 @@ th.sortable:hover{color:var(--text)}
   .crow{gap:4px;padding:6px 8px 8px}
   .cbtn,.send{min-width:40px;height:40px}
   .composer{border-radius:24px}
-  .composer-wrap{display:flex;flex-direction:column;padding:0 10px max(10px,env(safe-area-inset-bottom))}
+  .composer-wrap{display:flex;flex-direction:column;padding:0 10px max(10px,var(--safe-area-inset-bottom, env(safe-area-inset-bottom)))}
   .disclaimer{font-size:11px;margin-top:6px}
   .composer-wrap > *{width:100%;max-width:none;align-self:stretch;box-sizing:border-box}
   #belowStarters{width:auto;max-width:100%}
@@ -560,22 +560,22 @@ th.sortable:hover{color:var(--text)}
   #belowStarters::-webkit-scrollbar{display:none}
   #belowStarters > *{flex:none;white-space:nowrap}
   /* menus slide up from the bottom */
-  .menu.sheet{left:0!important;right:0!important;top:auto!important;bottom:0!important;min-width:0;max-height:78dvh;border-radius:22px 22px 0 0;border-bottom:0;padding:6px 10px calc(12px + env(safe-area-inset-bottom));animation:sheetup .18s ease-out}
+  .menu.sheet{left:0!important;right:0!important;top:auto!important;bottom:0!important;min-width:0;max-height:78dvh;border-radius:22px 22px 0 0;border-bottom:0;padding:6px 10px calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));animation:sheetup .18s ease-out}
   .menu.sheet::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line2);margin:6px auto 10px}
   .menu.sheet .mi{padding:13px 12px;font-size:16px;border-radius:12px}
   .menu.sheet .mi .d{display:block;font-size:13px;margin:2px 0 0}
   .sheet-scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:119;animation:fadein .15s}
   /* dialogs: bottom sheets; big ones fill the screen */
   .modal{padding:0;align-items:flex-end}
-  .modal .box{max-height:94dvh;border-radius:22px 22px 0 0;border:0;padding-bottom:env(safe-area-inset-bottom)}
+  .modal .box{max-height:94dvh;border-radius:22px 22px 0 0;border:0;padding-bottom:var(--safe-area-inset-bottom, env(safe-area-inset-bottom))}
   .modal .box.wide{height:100dvh;max-height:100dvh;border-radius:0}
   /* keep headers clear of the iPhone status bar and Dynamic Island (the iOS app draws edge to edge) */
-  .modal .box{max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top) - 8px))}
+  .modal .box{max-height:min(94dvh,calc(100dvh - var(--safe-area-inset-top, env(safe-area-inset-top)) - 8px))}
   .modal .box.wide{max-height:100dvh}
-  .modal .box.wide .mh2{padding-top:max(14px,calc(env(safe-area-inset-top) + 6px))}
-  .side-top{padding-top:max(12px,calc(env(safe-area-inset-top) + 4px))}
-  #auth{padding-top:env(safe-area-inset-top)}
-  #lightbox{padding-top:max(20px,env(safe-area-inset-top))}
+  .modal .box.wide .mh2{padding-top:max(14px,calc(var(--safe-area-inset-top, env(safe-area-inset-top)) + 6px))}
+  .side-top{padding-top:max(12px,calc(var(--safe-area-inset-top, env(safe-area-inset-top)) + 4px))}
+  #auth{padding-top:var(--safe-area-inset-top, env(safe-area-inset-top))}
+  #lightbox{padding-top:max(20px,var(--safe-area-inset-top, env(safe-area-inset-top)))}
   .modal .mh2{padding:14px 16px}
   .modal .mb{padding:16px}
   .modal .mf{padding:12px 16px}
@@ -596,7 +596,7 @@ th.sortable:hover{color:var(--text)}
   #copilotBtn{border:1px solid var(--line2);padding:0 14px;font-weight:600}
   #copilotBtn [data-i="sidebar"]{display:none}
   #copFab{display:none!important}
-  .cop-head{padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+  .cop-head{padding:10px 12px;padding-top:max(10px,var(--safe-area-inset-top, env(safe-area-inset-top)))}
 }
 
 /* =================== PHONE: ChatGPT-style clean look =================== */
@@ -625,7 +625,7 @@ th.sortable:hover{color:var(--text)}
   .qa:active{background:var(--bg3)}
   .qa .i{width:24px;height:24px;color:var(--text2)}
   #chatcol.centered .empty{display:none}
-  .toast{bottom:calc(96px + env(safe-area-inset-bottom))!important;max-width:calc(100% - 32px)}
+  .toast{bottom:calc(96px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)))!important;max-width:calc(100% - 32px)}
 }
 /* computers and tablets: the same actions as chips under the message box */
 @media (min-width:641px){
@@ -689,7 +689,7 @@ th.sortable:hover{color:var(--text)}
 .agact .agbtns{margin-top:0}
 .agact.done .agactt,.agact.skipped .agactt{color:var(--text2)}
 .qa .qabadge{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--text);color:var(--bg);font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;margin-left:2px}
-.netbanner{position:fixed;top:0;left:0;right:0;z-index:9999;background:var(--text);color:var(--bg);text-align:center;font-size:13.5px;padding:8px 14px;padding-top:max(8px,calc(env(safe-area-inset-top) + 4px))}
+.netbanner{position:fixed;top:0;left:0;right:0;z-index:9999;background:var(--text);color:var(--bg);text-align:center;font-size:13.5px;padding:8px 14px;padding-top:max(8px,calc(var(--safe-area-inset-top, env(safe-area-inset-top)) + 4px))}
 button:focus-visible,a:focus-visible,[role=button]:focus-visible,summary:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .aglive{list-style:none;padding:0 6px 10px;margin:0 auto;max-width:560px;font-size:13.5px;line-height:1.55;color:var(--text2);max-height:240px;overflow-y:auto}
@@ -785,7 +785,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,summary:focus-v
 #cvEditApp.hidden{display:none}
 @media (max-width:819px){
   #workspace.cvapp #canvas{position:fixed!important;left:0!important;right:0!important;top:var(--app-top,0px)!important;height:var(--app-h,100dvh)!important;bottom:auto!important;width:auto!important;z-index:70;display:flex;flex-direction:column;background:var(--bg);box-shadow:none}
-  #workspace.cvapp .cv-head{border-bottom:0;padding:8px 8px 6px 14px;padding-top:max(8px,env(safe-area-inset-top));min-height:52px;gap:8px}
+  #workspace.cvapp .cv-head{border-bottom:0;padding:8px 8px 6px 14px;padding-top:max(8px,var(--safe-area-inset-top, env(safe-area-inset-top)));min-height:52px;gap:8px}
   #workspace.cvapp #cvTabs,#workspace.cvapp #cvFull,#workspace.cvapp #cvMore{display:none!important}
   #workspace.cvapp #cvIcon{display:flex;align-items:center}
   #workspace.cvapp #cvIcon .mclogo{width:26px;height:26px;margin-right:2px;vertical-align:0}
@@ -802,7 +802,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,summary:focus-v
 #taskDock .tk-card{margin:8px 0}
 #taskDock .tk-log{max-height:120px}
 #taskDock .tkd-sum{font-size:14px;margin:6px 0 4px;color:var(--text2)}
-@media (max-width:819px){#taskDock{left:0;right:0;bottom:0;width:auto;border-radius:20px 20px 0 0;max-height:75vh;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}}
+@media (max-width:819px){#taskDock{left:0;right:0;bottom:0;width:auto;border-radius:20px 20px 0 0;max-height:75vh;padding:14px 14px calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)))}}
 /* feature tours (Build, Tasks, Agents) */
 #ftLayer{position:fixed;inset:0;z-index:300}
 #ftLayer .ft-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);border:2px solid var(--text);transition:all .2s;display:none;pointer-events:none}
@@ -829,7 +829,7 @@ img,video,iframe,canvas,svg{max-width:100%}
   #app{position:fixed;left:0;right:0;top:var(--app-top,0px);height:var(--app-h,100dvh)}
   /* screens that cover everything follow the same free area, so the keyboard never sits on top of a box */
   .modal,#auth,.voice,#lightbox,.sheet-scrim{top:var(--app-top,0px)!important;bottom:auto!important;height:var(--app-h,100dvh)!important}
-  .modal .box{max-height:min(94dvh,calc(var(--app-h,100dvh) - env(safe-area-inset-top) - 8px))!important}
+  .modal .box{max-height:min(94dvh,calc(var(--app-h,100dvh) - var(--safe-area-inset-top, env(safe-area-inset-top)) - 8px))!important}
   .modal .box.wide{height:var(--app-h,100dvh)!important;max-height:var(--app-h,100dvh)!important}
   .menu.sheet{bottom:var(--app-bot,0px)!important}
   html.kb-open .menu.sheet{max-height:calc(var(--app-h,100dvh) - 40px)!important}
@@ -844,6 +844,10 @@ img,video,iframe,canvas,svg{max-width:100%}
   button,a,[role=button],.navitem,.qa{touch-action:manipulation}
 }
 .ap-log{font-size:13px;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;margin-top:6px}
+  /* AI data sharing prompt */
+  #aicModal .aic{max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+  #aicModal .aic .mb{overflow-y:auto}
+  .aic-list{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -1015,6 +1019,9 @@ const PLATFORM = NATIVE && window.Capacitor.getPlatform ? window.Capacitor.getPl
 if(NATIVE) document.documentElement.classList.add("native-" + PLATFORM);
 // Phone apps: no purchases or upgrade offers for now (payments get added later with Apple In-App Purchase / Google Play Billing)
 const NO_PAY = NATIVE;
+// App Store 3.1.1 / Play payments policy: AIV keys are bought on the web, so the phone apps never use them.
+// Everyone in the app gets the free plan; a key keeps working on aiv-x.com.
+function aivKeyForApi(){ return NO_PAY ? undefined : ((S.profile && S.profile.proKey) || undefined); }
 if(NO_PAY) document.documentElement.classList.add("no-pay");
 const AIV_API_URL = "https://aivx-api.domhasaball.workers.dev";
 const AIVX_APP_KEY = "aivx_iGsNWk4eHXokoW8awHmMVZpm";
@@ -1299,7 +1306,7 @@ const Store = {
     const u = fb.firestore().collection("users").doc(this.uid);
     const apps = await u.collection("apps").get();
     for(const d of apps.docs){ const ch = await d.ref.collection("chunks").get(); for(const c of ch.docs) await c.ref.delete(); await d.ref.delete(); }
-    for(const sub of ["chats","library"]){
+    for(const sub of ["chats","library","devices"]){
       const q = await u.collection(sub).get();
       for(const d of q.docs) await d.ref.delete();
     }
@@ -1430,11 +1437,51 @@ const Auth = {
       Object.keys(accts).forEach(k => { if(accts[k].uid === Store.uid) delete accts[k]; });
       LSX.set("aivx_demo_accts", accts); LSX.del("aivx_session"); this._onChange(null); return true;
     }
-    try{ await fb.auth().currentUser.delete(); return true; }
+    const fu = fb.auth().currentUser;
+    if(!fu){
+      if(S.user && S.user.guest){ LSX.del("aivx_guest_on"); LSX.del("aivx_guest"); return true; }
+      throw Object.assign(new Error("Not signed in"), { code:"no-current-user" });
+    }
+    const uidWas = fu.uid;
+    try{ await fu.delete(); }
     catch(e){
-      if(e.code === "auth/requires-recent-login"){ await fb.auth().signOut(); return "relogin"; }
+      // Firebase only deletes a sign-in that happened recently. Confirm who it is right here, then try again.
+      if(!/requires-recent-login|credential-too-old|user-token-expired|invalid-user-token/.test(e.code || "")) throw e;
+      if(!(await this.reauth(fu))) return "cancelled";
+      await fu.delete();
+    }
+    LSX.del("aivx_ai_consent_" + uidWas);
+    if(NATIVE && NP.FirebaseAuthentication){ try{ await NP.FirebaseAuthentication.signOut(); }catch(e){} }
+    return true;
+  },
+  // Ask the person to confirm their sign-in again (Google, Apple or password), so the account can be deleted
+  async reauth(fu){
+    const prov = ((fu.providerData || [])[0] || {}).providerId || "";
+    try{
+      if(prov === "google.com" || prov === "apple.com"){
+        alert("For your security, confirm it's you by signing in once more. Your account will then be deleted.");
+        if(NATIVE && NP.FirebaseAuthentication){
+          const FA = NP.FirebaseAuthentication;
+          let cred;
+          if(prov === "google.com"){ const r = await FA.signInWithGoogle(); cred = fb.auth.GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken || null); }
+          else{ const r = await FA.signInWithApple(); cred = new fb.auth.OAuthProvider("apple.com").credential({ idToken:r.credential.idToken, rawNonce:r.credential.nonce }); }
+          await fu.reauthenticateWithCredential(cred);
+        }else{
+          await fu.reauthenticateWithPopup(prov === "google.com" ? new fb.auth.GoogleAuthProvider() : new fb.auth.OAuthProvider("apple.com"));
+        }
+        return true;
+      }
+      if(prov === "password"){
+        const pw = prompt("For your security, enter your password to delete your account.");
+        if(!pw) return false;
+        await fu.reauthenticateWithCredential(fb.auth.EmailAuthProvider.credential(fu.email, pw));
+        return true;
+      }
+    }catch(e){
+      if(/cancel/i.test(String(e && (e.message || e.code)))) return false;
       throw e;
     }
+    return false;
   },
   async signOut(){
     if(NATIVE && NP.FirebaseAuthentication){ try{ await NP.FirebaseAuthentication.signOut(); }catch(e){} }
@@ -1545,9 +1592,10 @@ function statusText(code){
   return "That didn't go through (" + code + "). Try again.";
 }
 async function api(path, body){
+  if(NATIVE && !/^\/(verify|feedback)\b/.test(path) && !(await needAIConsent())) throw new Error(AI_DECLINED);
   const res = await fetch(AIV_API_URL + path, {
     method:"POST", headers:{ "Content-Type":"application/json" },
-    body: JSON.stringify(Object.assign({}, body, { key: S.profile && S.profile.proKey || undefined, appKey: AIVX_APP_KEY, train: !(S.profile && S.profile.settings && S.profile.settings.improve === false) }))
+    body: JSON.stringify(Object.assign({}, body, { key: aivKeyForApi(), appKey: AIVX_APP_KEY, train: !(S.profile && S.profile.settings && S.profile.settings.improve === false) }))
   });
   const data = await res.json().catch(() => ({}));
   if(!res.ok) throw new Error(errText(data.error, statusText(res.status)));
@@ -1558,9 +1606,10 @@ async function ask(messages, opts = {}){
   return d.reply || "";
 }
 async function streamChat(messages, { model = "auto", onToken, signal, max_tokens = 2048, onStatus, onMeta } = {}){
+  if(NATIVE && !(await needAIConsent())) throw new Error(AI_DECLINED);
   const res = await fetch(AIV_API_URL + "/chat", {
     method:"POST", headers:{ "Content-Type":"application/json" }, signal,
-    body: JSON.stringify({ messages, model, stream:true, max_tokens, key: S.profile.proKey || undefined, appKey: AIVX_APP_KEY, train: S.profile.settings.improve !== false })
+    body: JSON.stringify({ messages, model, stream:true, max_tokens, key: aivKeyForApi(), appKey: AIVX_APP_KEY, train: S.profile.settings.improve !== false })
   });
   if(!res.ok){ const d = await res.json().catch(() => ({})); throw new Error(errText(d.error, statusText(res.status))); }
   const ct = res.headers.get("content-type") || "";
@@ -1988,7 +2037,7 @@ async function send(textOverride){
   if(!text && !S.pending.length) return;
   if(S.tool === "build" && !canBuildAssistant()) return;
   if(!canUse()) return;
-  if(!aiConsentOk()) return askAIConsent(() => send(textOverride));
+  if(!aiConsentOk()) return needAIConsent().then(ok => { if(ok) send(textOverride); });
   nativeHaptic();
 
   const chat = ensureChat();
@@ -4779,7 +4828,7 @@ function drawAgentList(){
 // Run now: the agent's steps appear live while it works
 async function agRunStream(id, onStep){
   const res = await fetch(AIV_API_URL + "/agents", { method:"POST", headers:{ "Content-Type":"application/json" },
-    body: JSON.stringify({ action:"run", id, stream:true, idToken: await agIdToken(), tz:AG_TZ, key: S.profile.proKey || undefined, appKey: AIVX_APP_KEY, train: S.profile.settings.improve !== false }) });
+    body: JSON.stringify({ action:"run", id, stream:true, idToken: await agIdToken(), tz:AG_TZ, key: aivKeyForApi(), appKey: AIVX_APP_KEY, train: S.profile.settings.improve !== false }) });
   if(!res.ok || !res.body || !/event-stream/.test(res.headers.get("Content-Type") || "")){
     const d = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error(errText(d.error, statusText(res.status)));
@@ -6777,6 +6826,7 @@ function openApps(){
 /* ---------------- APP ON SCREEN + AIV X COPILOT ---------------- */
 function openFullApp(app, opts = {}){
   if(!app || !app.url) return;
+  if(NATIVE && !aiConsentOk()){ needAIConsent().then(ok => { if(ok) openFullApp(app, opts); }); return; }
   closeMenu(); closeModal(); closeCanvas();
   const switching = S.openApp && S.openApp !== app.id;
   S.openApp = app.id;
@@ -6986,7 +7036,7 @@ $("upBtn").onclick = () => openUpgrade();
 
 /* ---------------- SETTINGS (general, personalization, memory, plan, account) ---------------- */
 function openSettings(section = "general"){
-  const secs = [["general","General"],["personal","Personalization"],["memory","Memory"],["agentperms","Agent permissions"],["plan","Plan"],["account","Account"]].concat(isAdmin() ? [["training","Training data"]] : []);
+  const secs = [["general","General"],["personal","Personalization"],["memory","Memory"],["agentperms","Agent permissions"],...(NO_PAY ? [] : [["plan","Plan"]]),["account","Account"]].concat(isAdmin() ? [["training","Training data"]] : []);
   const m = modal(`<div class="mh2"><h3>Settings</h3><button class="iconbtn" data-close><span data-i="x"></span></button></div>
     <div class="set-wrap"><div class="set-nav">${secs.map(([k, v]) => `<button data-s="${k}" class="${k === section ? "on" : ""}">${v}</button>`).join("")}</div><div class="set-body" id="setBody"></div></div>`, true);
   m.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { m.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("on", x === b)); drawSettings(b.dataset.s); });
@@ -7054,20 +7104,28 @@ function drawSettings(sec){
   if(sec === "account"){
     const u = S.user;
     b.innerHTML = `<div class="set-row"><div class="lt">Signed in with<small>${esc(u.email || u.phone || "—")}</small></div><span>${esc({ "google.com":"Google", "apple.com":"Apple", phone:"Phone", password:"Email" }[u.provider] || u.provider || "")}</span></div>
+${NATIVE ? `<div class="set-row"><div class="lt">Sharing with AI services<small>${aiConsentOk() ? "Allowed. AIV X sends your messages, files and voice to its AI services to answer you." : "Not allowed. AI features are off until you allow it."}</small></div><button class="btn sm" id="aAI">${aiConsentOk() ? "Turn off" : "Review"}</button></div>` : ""}
       <div class="set-row"><div class="lt">Export my data<small>Chats, memories, and library as a JSON file.</small></div><button class="btn sm" id="aExp">Export</button></div>
       <div class="set-row"><div class="lt">Terms and privacy<small>How AIV X works, what it stores, and your rights.</small></div><span><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span></div>
       <div class="set-row"><div class="lt">Delete my account<small>Permanently deletes your chats, memories, library, app data, settings, and sign-in account.</small></div><button class="btn danger sm" id="aDel">Delete</button></div>
       <div style="margin-top:18px"><button class="btn sm" id="aOut">Log out</button></div>
       <p class="muted small" style="margin-top:18px">AIV X by AI Verse · Runs on AIV-1 · Built with Llama. Questions or privacy requests: <a href="mailto:team@aiverse.it.com">team@aiverse.it.com</a></p>`;
+    if($("aAI")) $("aAI").onclick = () => {
+      if(aiConsentOk()){
+        if(!confirm("Stop sharing your data with AI services? Chat, Build, Agents, voice and the AI apps won't work until you allow it again.")) return;
+        LSX.del(aiConsentKey()); drawSettings("account"); toast("Sharing with AI services is off");
+      } else needAIConsent().then(() => drawSettings("account"));
+    };
     $("aExp").onclick = () => download("aivx-data.json", JSON.stringify({ profile:S.profile, chats:S.chats, library:S.library }, null, 2), "application/json");
     $("aDel").onclick = async () => {
       if(!confirm("Delete your AIV X account and all of its data permanently? This can't be undone.")) return;
       try{ await Store.wipe(); }catch(e){ return toast("Couldn't delete your data: " + friendlyError(e)); }
       closeModal();
-      let r = true;
-      try{ r = await Auth.deleteAccount(); }catch(e){ r = false; }
-      if(r === "relogin") alert("Your data has been deleted. To also remove your sign-in account, sign in once more and choose Delete again — this is a security step.");
-      else if(!r){ alert("Your data has been deleted, but your sign-in account couldn't be removed. Email team@aiverse.it.com and we'll remove it."); await Auth.signOut(); }
+      let r = true, why = "";
+      try{ r = await Auth.deleteAccount(); }catch(e){ r = false; why = (e && (e.code || e.message)) || ""; }
+      if(r === "cancelled"){ alert("Your data has been deleted. Your sign-in wasn't confirmed, so your account is still there. Open Settings > Account > Delete my account to finish."); return; }
+      if(!r){ alert("Your data has been deleted, but your sign-in account couldn't be removed" + (why ? " (" + why + ")" : "") + ". Try Delete again, or email team@aiverse.it.com and we'll remove it."); return; }
+      try{ sessionStorage.setItem("aivx_deleted", "1"); }catch(e){}
       location.reload();
     };
     $("aOut").onclick = async () => { closeModal(); await Auth.signOut(); };
@@ -7180,10 +7238,11 @@ async function onSignedIn(u){
   S.libMap = {}; S.library.forEach(x => S.libMap[x.id] = x);
   S.model = LSX.get("aivx_model", "auto"); $("modelName").textContent = (MODELS.find(x => x.id === S.model) || MODELS[0]).name;
   S.pro = false;
-  if(S.profile.proKey) api("/verify", { key:S.profile.proKey }).then(r => { S.pro = !!r.valid; renderUsage(); }).catch(() => {});
+  if(aivKeyForApi()) api("/verify", { key:aivKeyForApi() }).then(r => { S.pro = !!r.valid; renderUsage(); }).catch(() => {});
   $("auth").classList.add("hidden"); $("app").classList.remove("hidden");
   renderMe(); renderUsage(); setMode("aivx", true); newChat();
   try{ agentsBoot(); }catch(e){}
+  aiConsentAfterSignIn();
   if(NATIVE) setTimeout(() => pushSetup(), 4000);
   // opened from a Home Screen icon for an app the user built
   const om = new URLSearchParams(location.search).get("open");
@@ -7211,17 +7270,70 @@ if(NO_PAY){
 // App Store rule 5.1.2(i): name the AI services that receive people's messages and ask first.
 // Keep this list matching what aivx-worker.js really calls. Bump the version whenever it changes.
 const AI_PROVIDERS = "Cloudflare Workers AI, Cerebras, Groq, Google (Gemini), Mistral AI, GitHub Models (Microsoft), NVIDIA, OpenRouter, Pollinations and Deepgram";
-const AI_CONSENT_VERSION = "2026-11-22";
-function aiConsentOk(){ return !NATIVE || LSX.get("aivx_ai_consent", "") === AI_CONSENT_VERSION; }
-function askAIConsent(then){
-  const m = modal(`<div class="mh2"><h3>Before you chat with AI</h3></div>
-    <div class="mb"><p class="muted" style="margin-bottom:10px">To answer you, AIV X sends what you type, plus any files, photos, or voice you add, to the AI services that run its models: ${esc(AI_PROVIDERS)}. Web searches are sent to search providers.</p>
-    <p class="muted small" style="margin-bottom:6px">They process it only to create your answer. Read more in our <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. You can turn off "Improve AIV X for everyone" in Settings, under Memory.</p></div>
-    <div class="mf"><button class="btn" id="aicNo">Not now</button><button class="btn primary" id="aicYes">Allow and continue</button></div>`);
-  m.onclick = null;
-  $("aicNo").onclick = () => closeModal();
-  $("aicYes").onclick = () => { LSX.set("aivx_ai_consent", AI_CONSENT_VERSION); closeModal(); if(then) then(); };
+const AI_CONSENT_VERSION = "2026-11-25";
+function aiConsentKey(){ return "aivx_ai_consent_" + ((S.user && S.user.uid) || "anon"); }
+function aiConsentOk(){ return !NATIVE || LSX.get(aiConsentKey(), "") === AI_CONSENT_VERSION; }
+function askAIConsent(then, onNo){
+  // Its own layer (not modal()), so it never closes a screen that's already open, like Build
+  const old = $("aicModal"); if(old) old.remove();
+  const m = document.createElement("div"); m.className = "modal"; m.id = "aicModal"; m.style.zIndex = "100000";
+  m.innerHTML = `<div class="box aic"><div class="mh2"><h3>Share your data with AI services?</h3></div>
+    <div class="mb">
+      <p style="margin-bottom:10px">AIV X uses outside AI companies to answer you. If you allow it, AIV X sends them:</p>
+      <ul class="aic-list">
+        <li>The messages and questions you type, including in Build, Agents and the AI apps</li>
+        <li>Files, photos and documents you add</li>
+        <li>Voice recordings you dictate, to turn them into text, and answers you have read aloud</li>
+        <li>Your search words, when AIV X searches the web for you</li>
+        <li>Memories and details you saved, when they help answer you</li>
+        <li>What you saved in an AI app, when you ask AI about it</li>
+      </ul>
+      <p style="margin:12px 0 6px"><b>Who receives it</b></p>
+      <ul class="aic-list">
+        <li>Answers, app building and voice to text: Cloudflare Workers AI, Cerebras, Groq, Google (Gemini), Mistral AI, GitHub Models (Microsoft), NVIDIA and OpenRouter</li>
+        <li>Images: Pollinations</li>
+        <li>Reading answers aloud: Deepgram</li>
+        <li>Web searches (your search words only): Brave Search, Tavily, Exa, Serper, Wikipedia and Jina Reader</li>
+        <li>Dictation may also use your phone's built-in speech service (Apple or Google)</li>
+      </ul>
+      <p class="muted small" style="margin-top:12px">They use it to create your answer. If "Improve AIV X for everyone" is on (Settings, under Memory), some free services, such as Google Gemini, Mistral and some OpenRouter providers, may also use it to improve their own models. AIV X never sends your password or payment details. You can change this anytime in Settings, under Account. Details are in our <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+      <p class="muted small" style="margin-top:6px">If you don't allow it, you can still browse AIV X, but AI features won't work.</p>
+    </div>
+    <div class="mf"><button class="btn" id="aicNo">Don't Allow</button><button class="btn primary" id="aicYes">Allow</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector("#aicNo").onclick = () => { m.remove(); if(onNo) onNo(); };
+  m.querySelector("#aicYes").onclick = () => { LSX.set(aiConsentKey(), AI_CONSENT_VERSION); m.remove(); if(then) then(); };
 }
+// Resolves true once the person allows AI, false if they choose "Not now"
+let aiConsentWait = null;
+function needAIConsent(){
+  if(aiConsentOk()) return Promise.resolve(true);
+  if(aiConsentWait) return aiConsentWait;
+  aiConsentWait = new Promise(res => askAIConsent(() => { aiConsentWait = null; res(true); }, () => { aiConsentWait = null; res(false); }));
+  return aiConsentWait;
+}
+const AI_DECLINED = "AI features need your OK first. Tap Allow on the AI data prompt to use them.";
+// Ask right after sign-in in the phone apps, once the Terms prompt (if any) is closed
+function aiConsentAfterSignIn(){
+  if(!NATIVE || aiConsentOk()) return;
+  let tries = 0;
+  const go = () => { if($("cAgree") && tries++ < 1200){ setTimeout(go, 500); return; } needAIConsent(); };
+  setTimeout(go, 800);
+}
+
+// After an account is deleted, the page reloads to the sign-in screen and shows this
+function showDeletedNotice(){
+  let flag = null; try{ flag = sessionStorage.getItem("aivx_deleted"); sessionStorage.removeItem("aivx_deleted"); }catch(e){}
+  if(!flag) return;
+  const m = document.createElement("div"); m.className = "modal"; m.id = "delModal"; m.style.zIndex = "100000";
+  m.innerHTML = `<div class="box"><div class="mh2"><h3>Account deleted</h3></div>
+    <div class="mb"><p class="muted" style="margin-bottom:8px">Your AIV X account and all of its data have been permanently deleted. This includes your chats, memories, library, the AI apps you built, agents, and settings.</p>
+    <p class="muted small">Thanks for trying AIV X. You're welcome back anytime. Questions? <a href="mailto:team@aiverse.it.com">team@aiverse.it.com</a></p></div>
+    <div class="mf"><button class="btn primary" id="delOk">OK</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector("#delOk").onclick = () => m.remove();
+}
+setTimeout(showDeletedNotice, 300);
 
 function nativeHaptic(){ try{ if(NP.Haptics) NP.Haptics.impact({ style:"LIGHT" }); }catch(e){} }
 
