@@ -118,6 +118,12 @@ textarea.input{resize:vertical;min-height:90px}
 .agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text2);margin-top:18px;cursor:pointer;border-radius:10px;padding:8px;margin-left:-8px;margin-right:-8px}
 .agree input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--accent)}
 .agree a{color:var(--glow)}
+.agree-fine{font-size:12px;line-height:1.5;color:var(--text3, var(--text2));text-align:center;margin:18px 4px 0}
+.agree-fine a{color:inherit;text-decoration:underline}
+.terms-note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));width:min(520px,calc(100% - 24px));z-index:140;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;color:var(--text2);animation:fadein .2s}
+.terms-note p{margin:0;flex:1}
+.terms-note a{color:inherit;text-decoration:underline}
+.terms-note .tn-btns{display:flex;gap:12px;align-items:center;justify-content:flex-end}
 .agree.need{background:rgba(220,38,38,.08);box-shadow:0 0 0 1px rgba(220,38,38,.5)}
 .linkbtn{color:var(--glow);font-size:14px}
 .demo-banner{background:#fef3c7;color:#7c4a03;font-size:13px;padding:10px 12px;border-radius:10px;margin-bottom:18px}
@@ -150,6 +156,7 @@ textarea.input{resize:vertical;min-height:90px}
   .auth-form .auth-legal{color:#71717a}
   .auth-form .agree{color:#d4d4d8}
   .auth-form .agree a{color:#93c5fd}
+  .auth-form .agree-fine{color:#a1a1aa}
   .auth-form .demo-banner{background:#3a2a07;color:#fcd98a}
 }
 
@@ -364,6 +371,14 @@ details.thought div{white-space:pre-wrap;margin-top:8px}
 #workspace{position:relative}
 #appPane{flex:1;min-width:0;position:relative;background:var(--bg2)}
 #appPane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+/* Phone apps: AI apps and built apps stop above the phone's home bar / navigation buttons (Android 3-button and gesture bars, iPhone home indicator) */
+html.native-ios, html.native-android{--sab:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))}
+html.native-ios #appPane iframe, html.native-android #appPane iframe{height:calc(100% - var(--sab))}
+html.native-ios #appPane, html.native-android #appPane{background:var(--bg)}
+html.native-ios .cv-body, html.native-android .cv-body{padding-bottom:var(--sab);background:var(--bg)}
+html.native-ios #side, html.native-android #side{padding-bottom:var(--sab)}
+html.native-ios .vm-bot, html.native-android .vm-bot{bottom:calc(28px + var(--sab))}
+@media (max-width:819px){html.native-ios #copFab, html.native-android #copFab{bottom:calc(84px + var(--sab))}}
 #appLoading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
 .appctl{display:flex;align-items:center;gap:2px;margin-left:4px}
 .copbtn{border:1px solid var(--line2)}
@@ -847,7 +862,9 @@ img,video,iframe,canvas,svg{max-width:100%}
   /* AI data sharing prompt */
   #aicModal .aic{max-height:calc(100vh - 40px);display:flex;flex-direction:column}
   #aicModal .aic .mb{overflow-y:auto}
-  .aic-list{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14.5px}
+  .aic-h{font-size:17px;margin:2px 0 8px}
+  .aic-p{font-size:14px;line-height:1.5;color:var(--text2);margin:0 0 6px}
+  .aic-more p{font-size:13px;line-height:1.5;color:var(--text2);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -872,7 +889,6 @@ img,video,iframe,canvas,svg{max-width:100%}
       <div id="authMain">
         <h2>Welcome to AIV X</h2>
         <div class="sub">Sign up or log in to continue.</div>
-      <label class="agree" id="agreeRow" style="margin:0 -8px 14px"><input type="checkbox" id="agree"><span>I'm 18 or older and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <button class="prov" data-prov="google"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9c-.3 1.4-1 2.5-2.2 3.3v2.8h3.6c2.1-1.9 3.2-4.8 3.2-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9C3.9 20.6 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.8 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7H2.1C1.4 8.5 1 10.2 1 12s.4 3.5 1.1 5l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.5 2.1 15 1 12 1 7.7 1 3.9 3.4 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button>
         <button class="prov hidden" data-prov="apple"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Continue with Apple</button>
         <button class="prov" data-prov="phone"><svg viewBox="0 0 24 24" class="i"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Continue with phone</button>
@@ -880,6 +896,7 @@ img,video,iframe,canvas,svg{max-width:100%}
         <input class="input" id="authEmail" type="email" placeholder="Email address" autocomplete="email">
         <button class="btn primary" id="authEmailGo" style="width:100%;margin-top:10px;padding:12px">Continue with email</button>
         <button class="linkbtn guestbtn" id="authGuest">Continue as guest</button>
+        <p class="agree-fine" id="agreeRow">By continuing, you confirm you're 18 or older and agree to our <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.<input type="checkbox" id="agree" checked hidden></p>
       </div>
 
       <div id="authEmailStep" class="hidden">
@@ -1330,14 +1347,27 @@ const Auth = {
       relay(LSX.get("aivx_session", null));
       return;
     }
-    await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
-    await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js");
-    await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+    // A weak connection at launch used to leave people on an error screen: try each file up to 3 times
+    const load = async src => { for(let i = 0; ; i++){ try{ return await loadScript(src); }catch(e){ if(i >= 2) throw e; await new Promise(r => setTimeout(r, 1200 * (i + 1))); } } };
+    await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+    await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js");
+    await load("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
     fb = window.firebase;
-    fb.initializeApp(FIREBASE_CONFIG);
+    if(!fb.apps.length) fb.initializeApp(FIREBASE_CONFIG);
     this._onChange = relay;
+    // Stay signed in on this device until the person logs out
+    try{ await fb.auth().setPersistence(fb.auth.Auth.Persistence.LOCAL); }catch(e){ console.warn("persistence", e); }
+    // Website: finish a sign-in that fell back to a full-page redirect (when a popup was blocked)
+    if(!NATIVE) fb.auth().getRedirectResult().catch(e => { if(e && e.code) this.err(e); });
+    let hadUser = false;
     fb.auth().onAuthStateChanged(u => {
-      if(!u) return relay(null);
+      if(!u){
+        // Signed out without tapping Log out (session expired, account disabled or password changed elsewhere)
+        if(hadUser && !this._leaving) setTimeout(() => { if($("authErr")) $("authErr").textContent = "You were signed out. Please sign in again."; }, 50);
+        hadUser = false; this._leaving = false;
+        return relay(null);
+      }
+      hadUser = true;
       const p = (u.providerData[0] && u.providerData[0].providerId) || "password";
       onChange({ uid:u.uid, name:u.displayName || "", email:u.email || "", phone:u.phoneNumber || "", photo:u.photoURL || "", provider:p });
     });
@@ -1356,8 +1386,26 @@ const Auth = {
       "auth/invalid-verification-code":"That code isn't right. Check the text and try again.",
       "auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.",
       "auth/operation-not-allowed":"This sign-in method isn't turned on yet.",
+      "auth/account-exists-with-different-credential":"This email already has an AIV X account that uses a different sign-in. Sign in the way you did before (Google, Apple, phone or email).",
+      "auth/credential-already-in-use":"That sign-in is already linked to another AIV X account.",
+      "auth/network-request-failed":"No connection. Check your internet and try again.",
+      "auth/user-disabled":"This account has been turned off. Email team@aiverse.it.com for help.",
+      "auth/user-token-expired":"Your session expired. Please sign in again.",
+      "auth/requires-recent-login":"Please sign in again to continue.",
+      "auth/popup-blocked":"Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
+      "auth/cancelled-popup-request":"Sign-in was cancelled.",
+      "auth/missing-phone-number":"Enter your phone number with country code.",
+      "auth/missing-verification-code":"Enter the 6-digit code from the text.",
+      "auth/code-expired":"That code expired. Tap Send code again.",
+      "auth/invalid-verification-id":"That code expired. Tap Send code again.",
+      "auth/captcha-check-failed":"The security check failed. Please send the code again.",
+      "auth/invalid-app-credential":"The security check failed. Please send the code again.",
+      "auth/quota-exceeded":"Too many codes were sent today. Try another sign-in method or try again later.",
+      "auth/internal-error":"Something went wrong signing in. Please try again.",
+      "auth/web-storage-unsupported":"This browser is blocking storage, so you can't stay signed in. Turn off private browsing or allow cookies for this site.",
     };
-    $("authErr").textContent = map[e.code] || e.message || String(e);
+    if(e && e.code === "auth/popup-closed-by-user" && this._silentCancel) return;
+    $("authErr").textContent = map[e && e.code] || (e && e.message) || String(e);
   },
 
   // ---- guests ----
@@ -1375,32 +1423,41 @@ const Auth = {
   async google(){
     if(DEMO){ const name = prompt("Demo mode — your name:", "") ; if(name === null) return; return this.demoSignIn({ uid:"demo_" + (await sha256("g:" + name.toLowerCase())).slice(0,16), name, email:"", provider:"google.com" }); }
     if(NATIVE) return nativeSignIn("google");
-    try{ await fb.auth().signInWithPopup(new fb.auth.GoogleAuthProvider()); }catch(e){ this.err(e); }
+    const prov = new fb.auth.GoogleAuthProvider(); prov.setCustomParameters({ prompt:"select_account" });
+    try{ await fb.auth().signInWithPopup(prov); }
+    catch(e){
+      if(e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")){ try{ return await fb.auth().signInWithRedirect(prov); }catch(e2){ return this.err(e2); } }
+      this.err(e);
+    }
   },
   async apple(){
     if(DEMO){ const name = prompt("Demo mode — your name:", ""); if(name === null) return; return this.demoSignIn({ uid:"demo_" + (await sha256("a:" + name.toLowerCase())).slice(0,16), name, email:"", provider:"apple.com" }); }
     if(NATIVE) return nativeSignIn("apple");
     try{
       const p = new fb.auth.OAuthProvider("apple.com"); p.addScope("email"); p.addScope("name");
-      await fb.auth().signInWithPopup(p);
+      try{ await fb.auth().signInWithPopup(p); }
+      catch(e){ if(e && e.code === "auth/popup-blocked") return await fb.auth().signInWithRedirect(p); throw e; }
     }catch(e){ this.err(e); }
   },
   async phoneSend(phone){
     phone = phone.replace(/[^\d+]/g, "");
     if(!/^\+\d{8,15}$/.test(phone)){ $("authErr").textContent = "Enter your number with country code, like +19165550123."; return false; }
     if(DEMO){ this._demoPhone = phone; toast("Demo mode — use code 123456"); return true; }
+    const resetVerifier = () => { try{ this.verifier && this.verifier.clear(); }catch(e){} this.verifier = null; const box = $("recaptcha"); if(box) box.innerHTML = ""; };
     try{
-      if(!this.verifier) this.verifier = new fb.auth.RecaptchaVerifier("recaptcha", { size:"invisible" });
+      resetVerifier();
+      this.verifier = new fb.auth.RecaptchaVerifier("recaptcha", { size:"invisible" });
       this.confirmation = await fb.auth().signInWithPhoneNumber(phone, this.verifier);
       return true;
-    }catch(e){ this.err(e); return false; }
+    }catch(e){ resetVerifier(); this.err(e); return false; }
   },
   async phoneVerify(code){
     if(DEMO){
       if(code !== "123456"){ $("authErr").textContent = "Demo code is 123456."; return; }
       return this.demoSignIn({ uid:"demo_" + (await sha256("p:" + this._demoPhone)).slice(0,16), name:"", phone:this._demoPhone, provider:"phone" });
     }
-    try{ await this.confirmation.confirm(code); }catch(e){ this.err(e); }
+    if(!this.confirmation){ $("authErr").textContent = "Tap Send code first."; return; }
+    try{ await this.confirmation.confirm(code.replace(/\D/g, "")); this.confirmation = null; }catch(e){ this.err(e); }
   },
   async email(email, pass, name){
     if(DEMO){
@@ -1421,9 +1478,12 @@ const Auth = {
         if(name) await cred.user.updateProfile({ displayName:name });
         if(name && S.profile && Store.uid === cred.user.uid){ S.profile.name = name; saveProfile(); renderMe(); }
       }else{
-        await fb.auth().signInWithEmailAndPassword(email, pass);
+        await fb.auth().signInWithEmailAndPassword(email.trim(), pass);
       }
-    }catch(e){ this.err(e); }
+    }catch(e){
+      this.err(e);
+      if(e && e.code === "auth/invalid-credential" && this.emailMode !== "signup") $("authErr").textContent = "Wrong email or password. If you first signed up with Google, Apple or phone, use that button instead, or tap Forgot password.";
+    }
   },
   async reset(email){
     if(DEMO){ $("authErr").textContent = "Password reset works once Firebase is connected."; return; }
@@ -1484,6 +1544,7 @@ const Auth = {
     return false;
   },
   async signOut(){
+    this._leaving = true;
     if(NATIVE && NP.FirebaseAuthentication){ try{ await NP.FirebaseAuthentication.signOut(); }catch(e){} }
     if(S.user && S.user.guest){ LSX.del("aivx_guest_on"); this._onChange(null); return; }
     if(DEMO){ LSX.del("aivx_session"); this._onChange(null); return; }
@@ -1500,15 +1561,12 @@ function authShow(step){
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => authShow("authMain"));
 /* ---- agreement to the Terms and Privacy Policy (required to sign in) ---- */
 const TERMS_VERSION = "2026-11-04.2";
+// Tapping any sign-in option (or guest) is the agreement, like most AI apps. It's saved to the account with the date.
 function agreed(){
-  if($("agree").checked){ LSX.set("aivx_agreed", TERMS_VERSION); $("agreeRow").classList.remove("need"); return true; }
-  $("agreeRow").classList.add("need");
-  $("authErr").textContent = "Please confirm you're 18 or older and agree to the Terms of Use and Privacy Policy.";
-  return false;
+  LSX.set("aivx_agreed", TERMS_VERSION);
+  return true;
 }
-$("agree").checked = LSX.get("aivx_agreed", "") === TERMS_VERSION;
 $("authGuest").onclick = () => { if(!agreed()) return; Auth.guest(); };
-$("agree").onchange = () => { if($("agree").checked){ $("agreeRow").classList.remove("need"); $("authErr").textContent = ""; } };
 document.querySelector('[data-prov="google"]').onclick = () => { if(agreed()) Auth.google(); };
 // Apple sign-in: shown in the iPhone app (App Store rule 4.8). To show it on the website or Android too, set up Apple in Firebase and change this check.
 if(PLATFORM === "ios") document.querySelector('[data-prov="apple"]').classList.remove("hidden");
@@ -1914,16 +1972,14 @@ function refund(n = 1){
 }
 function renderUsage(){
   if(S.user && S.user.guest){
-    const c = guestUses(), pct = Math.min(100, c / GUEST_LIMIT * 100);
-    $("usage").innerHTML = `<span>${Math.max(0, GUEST_LIMIT - c)} of ${GUEST_LIMIT} guest messages left</span><span class="bar"><i style="width:${pct}%"></i></span><button class="linkbtn small" id="usageUp">Sign up free</button>`;
+    $("usage").innerHTML = `<button class="linkbtn small" id="usageUp">Sign up</button>`;
     $("usageUp").onclick = () => openGuestWall(true);
     $("mePlan").textContent = "Guest"; $("upBtn").classList.add("hidden"); return;
   }
   if(S.pro){ $("usage").innerHTML = `<span>${NO_PAY ? "Unlimited" : "AIV Pro · unlimited"}</span>`; $("mePlan").textContent = NO_PAY ? "Unlimited" : "AIV Pro"; $("upBtn").classList.add("hidden"); return; }
-  const c = usageCount(), pct = Math.min(100, c / FREE_DAILY_LIMIT * 100);
-  $("usage").innerHTML = `<span>${c}/${FREE_DAILY_LIMIT} today</span><span class="bar"><i style="width:${pct}%"></i></span><button class="linkbtn small" id="usageUp">Upgrade</button>`;
-  $("usageUp").onclick = () => openUpgrade();
-  $("mePlan").textContent = "Free plan"; $("upBtn").classList.remove("hidden");
+  // No "x/20 today" counter: the daily limit still applies, it just isn't shown until it's reached
+  $("usage").innerHTML = "";
+  $("mePlan").textContent = NO_PAY ? "" : "Free plan"; $("upBtn").classList.remove("hidden");
 }
 
 /* =====================================================================
@@ -7086,14 +7142,14 @@ function drawSettings(sec){
     if($("mClear")) $("mClear").onclick = async () => { if(!confirm("Delete everything AIV X remembers about you?")) return; S.profile.memories = []; await saveProfile(); drawSettings("memory"); };
   }
   if(sec === "plan"){
-    b.innerHTML = `<div class="set-row"><div class="lt">Current plan<small>${S.pro ? "Unlimited usage" : usageCount() + " of " + FREE_DAILY_LIMIT + " free messages used today"}</small></div><b>${S.pro ? (NO_PAY ? "Unlimited" : "AIV Pro") : "Free"}</b></div>
+    b.innerHTML = `<div class="set-row"><div class="lt">Current plan<small>${S.pro ? "Unlimited usage" : "Daily message limit, resets every day"}</small></div><b>${S.pro ? (NO_PAY ? "Unlimited" : "AIV Pro") : "Free"}</b></div>
       <div style="margin-top:16px">${S.pro ? '<button class="btn sm" id="pRemove">Remove AIV key</button>' : '<button class="btn primary sm" id="pUp">Upgrade or enter key</button>'}</div>`;
     if($("pUp")) $("pUp").onclick = () => openUpgrade();
     if($("pRemove")) $("pRemove").onclick = async () => { S.profile.proKey = ""; S.pro = false; await saveProfile(); renderUsage(); drawSettings("plan"); };
   }
   if(sec === "training"){ drawTraining(b); return; }
   if(sec === "account" && S.user.guest){
-    b.innerHTML = `<div class="set-row"><div class="lt">You're using AIV X as a guest<small>${Math.max(0, GUEST_LIMIT - guestUses())} of ${GUEST_LIMIT} guest messages left. Your chats are saved only in this browser.</small></div><button class="btn primary sm" id="gUp">Create free account</button></div>
+    b.innerHTML = `<div class="set-row"><div class="lt">You're using AIV X as a guest<small>Your chats are saved only on this device. Sign up free to keep them.</small></div><button class="btn primary sm" id="gUp">Create free account</button></div>
       <div class="set-row"><div class="lt">Why create an account?<small>20 messages every day, memory and chats on all your devices, your own AI app, and the AI Verse apps synced to your account. Your guest chats move into your new account.</small></div></div>
       <div class="set-row"><div class="lt">Terms and privacy</div><span><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span></div>
       <div style="margin-top:18px"><button class="btn sm" id="gOut">Leave guest mode</button></div>`;
@@ -7137,17 +7193,18 @@ function applyTheme(){
   if(typeof sendThemeToApp === "function") sendThemeToApp();
 }
 
+// When the Terms change: a small notice at the bottom (not a popup). Tapping OK records the agreement on the account.
 function askConsent(){
-  const m = modal(`<div class="mh2"><h3>Our Terms and Privacy Policy</h3></div>
-    <div class="mb"><p class="muted" style="margin-bottom:10px">We updated our <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. To keep using AIV X, please review and agree to them.</p>
-    <p class="muted small" style="margin-bottom:14px">What's new: AIV X now uses chats and feedback to help train and improve its AI, and runs on several free AI providers. AI Health and Fitness chats and uploaded files are never used. You can choose below, and change it anytime in Settings &gt; Memory.</p>
-    <label class="agree" style="margin:0 0 10px"><input type="checkbox" id="cImprove" checked><span>Use my chats to improve AIV X.</span></label>
-    <label class="agree" id="cAgreeRow" style="margin:0"><input type="checkbox" id="cAgree"><span>I'm 18 or older and agree to the Terms of Use and Privacy Policy.</span></label></div>
-    <div class="mf"><button class="btn" id="cOut">Log out</button><button class="btn primary" id="cOk" disabled>Agree and continue</button></div>`);
-  m.onclick = null;
-  $("cAgree").onchange = () => $("cOk").disabled = !$("cAgree").checked;
-  $("cOk").onclick = async () => { S.profile.settings.improve = $("cImprove").checked; S.profile.consent = { version:TERMS_VERSION, at:Date.now(), age18:true, improve:$("cImprove").checked }; LSX.set("aivx_agreed", TERMS_VERSION); closeModal(); await saveProfile(); };
-  $("cOut").onclick = async () => { closeModal(); await Auth.signOut(); };
+  if($("termsNote")) return;
+  const n = document.createElement("div"); n.id = "termsNote"; n.className = "terms-note";
+  n.innerHTML = `<p>We updated our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. By continuing to use AIV X, you confirm you're 18 or older and agree to them. You can turn off using chats to improve AIV X in Settings, under Memory.</p>
+    <div class="tn-btns"><button class="linkbtn small" id="tnOut">Log out</button><button class="btn primary sm" id="tnOk">OK</button></div>`;
+  document.body.appendChild(n);
+  $("tnOk").onclick = async () => {
+    S.profile.consent = { version:TERMS_VERSION, at:Date.now(), age18:true, improve:S.profile.settings.improve !== false, how:"tapped OK on the update notice" };
+    LSX.set("aivx_agreed", TERMS_VERSION); n.remove(); await saveProfile();
+  };
+  $("tnOut").onclick = async () => { n.remove(); await Auth.signOut(); };
 }
 /* ---------------- sidebar + top bar ---------------- */
 function renderMe(){
@@ -7212,29 +7269,47 @@ function openGuestWall(byChoice, why){
   paintIcons(box);
   $("gwGo").onclick = () => { closeModal(); Auth.leaveGuest(); };
 }
+let authRun = 0;
 async function onSignedIn(u){
+  const run = ++authRun;
+  const stale = () => run !== authRun;   // a newer sign-in or sign-out happened while this one was loading
   if(!u){
     $("app").classList.add("hidden"); $("auth").classList.remove("hidden");
     try{ clearInterval(agTimer); AG.list = []; AG.unread = 0; agBadge(); }catch(e){}
     S.user = null; S.profile = null; S.chats = []; S.library = []; S.libMap = {}; return;
   }
-  if(S.user && S.user.uid === u.uid) return;
+  if(S.user && S.user.uid === u.uid && S.profile) return;
+  if(!u.guest) LSX.del("aivx_guest_on");   // signed in for real: logging out later goes to the sign-in screen, not guest mode
   S.user = u; Store.uid = u.uid; Store.local = !!u.guest;
-  let p = null;
-  try{ p = await Store.loadUser(); }catch(e){ console.warn(e); }
+  let p = null, loaded = false, lastErr = null;
+  for(let i = 0; i < 3 && !loaded; i++){
+    try{ p = await Store.loadUser(); loaded = true; }
+    catch(e){ lastErr = e; console.warn("loadUser", e); await new Promise(r => setTimeout(r, 1000 * (i + 1))); }
+    if(stale()) return;
+  }
+  if(!loaded){
+    // Don't continue with an empty profile: that used to overwrite people's memories and settings
+    S.user = null;
+    $("app").classList.add("hidden"); $("auth").classList.remove("hidden"); authShow("authMain");
+    $("authErr").innerHTML = (navigator.onLine === false ? "You're offline." : "We couldn't load your account" + (lastErr && lastErr.code ? " (" + esc(lastErr.code) + ")" : "") + ".") + ' <a href="#" id="authRetry">Try again</a>';
+    const r = $("authRetry"); if(r) r.onclick = ev => { ev.preventDefault(); $("authErr").textContent = ""; onSignedIn(u); };
+    return;
+  }
   const d = defaultProfile(u);
   S.profile = p ? Object.assign(d, p, { settings:Object.assign(d.settings, p.settings || {}) }) : d;
   if(!S.profile.name && u.name) S.profile.name = u.name;
   if(!p) await saveProfile();
   // record agreement to the current Terms; ask anyone who hasn't agreed yet
   if(!S.profile.consent || S.profile.consent.version !== TERMS_VERSION){
-    if(LSX.get("aivx_agreed", "") === TERMS_VERSION){ S.profile.consent = { version:TERMS_VERSION, at:Date.now(), age18:true }; saveProfile(); }
-    else setTimeout(() => askConsent(), 0);
+    if(LSX.get("aivx_agreed", "") === TERMS_VERSION){ S.profile.consent = { version:TERMS_VERSION, at:Date.now(), age18:true, improve:S.profile.settings.improve !== false, how:"continued at sign-in" }; saveProfile(); }
+    else setTimeout(() => askConsent(), 1200);
   }
   applyTheme();
   if(!u.guest) await moveGuestData();
+  if(stale()) return;
   try{ S.chats = (await Store.listChats()).sort((a, b) => b.updatedAt - a.updatedAt); }catch(e){ S.chats = []; }
   try{ S.library = await Store.listLibrary(); }catch(e){ S.library = []; }
+  if(stale()) return;
   S.libMap = {}; S.library.forEach(x => S.libMap[x.id] = x);
   S.model = LSX.get("aivx_model", "auto"); $("modelName").textContent = (MODELS.find(x => x.id === S.model) || MODELS[0]).name;
   S.pro = false;
@@ -7277,29 +7352,18 @@ function askAIConsent(then, onNo){
   // Its own layer (not modal()), so it never closes a screen that's already open, like Build
   const old = $("aicModal"); if(old) old.remove();
   const m = document.createElement("div"); m.className = "modal"; m.id = "aicModal"; m.style.zIndex = "100000";
-  m.innerHTML = `<div class="box aic"><div class="mh2"><h3>Share your data with AI services?</h3></div>
-    <div class="mb">
-      <p style="margin-bottom:10px">AIV X uses outside AI companies to answer you. If you allow it, AIV X sends them:</p>
-      <ul class="aic-list">
-        <li>The messages and questions you type, including in Build, Agents and the AI apps</li>
-        <li>Files, photos and documents you add</li>
-        <li>Voice recordings you dictate, to turn them into text, and answers you have read aloud</li>
-        <li>Your search words, when AIV X searches the web for you</li>
-        <li>Memories and details you saved, when they help answer you</li>
-        <li>What you saved in an AI app, when you ask AI about it</li>
-      </ul>
-      <p style="margin:12px 0 6px"><b>Who receives it</b></p>
-      <ul class="aic-list">
-        <li>Answers, app building and voice to text: Cloudflare Workers AI, Cerebras, Groq, Google (Gemini), Mistral AI, GitHub Models (Microsoft), NVIDIA and OpenRouter</li>
-        <li>Images: Pollinations</li>
-        <li>Reading answers aloud: Deepgram</li>
-        <li>Web searches (your search words only): Brave Search, Tavily, Exa, Serper, Wikipedia and Jina Reader</li>
-        <li>Dictation may also use your phone's built-in speech service (Apple or Google)</li>
-      </ul>
-      <p class="muted small" style="margin-top:12px">They use it to create your answer. If "Improve AIV X for everyone" is on (Settings, under Memory), some free services, such as Google Gemini, Mistral and some OpenRouter providers, may also use it to improve their own models. AIV X never sends your password or payment details. You can change this anytime in Settings, under Account. Details are in our <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
-      <p class="muted small" style="margin-top:6px">If you don't allow it, you can still browse AIV X, but AI features won't work.</p>
+  m.innerHTML = `<div class="box aic"><div class="mb">
+      <h3 class="aic-h">Allow AI services to use your data?</h3>
+      <p class="aic-p">To answer you, AIV X sends your messages, files, photos, voice and saved memories to its AI providers: Cloudflare, Cerebras, Groq, Google (Gemini), Mistral AI, GitHub Models (Microsoft), NVIDIA, OpenRouter, Pollinations (images) and Deepgram (voice). Web searches go to Brave Search, Tavily, Exa, Serper, Wikipedia and Jina Reader.</p>
+      <button class="linkbtn small" id="aicMore">More details</button>
+      <div id="aicDetails" class="hidden aic-more">
+        <p>What's sent: what you type (including in Build, Agents and the AI apps), files, photos and documents you add, voice you dictate and answers you have read aloud, memories and details you saved when they help, what you saved in an AI app when you ask AI about it, and your search words.</p>
+        <p>Dictation may also use your phone's own speech service (Apple or Google). They use it to create your answer. If "Improve AIV X for everyone" is on (Settings, under Memory), some free services, such as Google Gemini, Mistral and some OpenRouter providers, may also use it to improve their models. AIV X never sends your password or payment details.</p>
+        <p>You can change this anytime in Settings, under Account. If you don't allow it, AI features won't work. <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
+      </div>
     </div>
     <div class="mf"><button class="btn" id="aicNo">Don't Allow</button><button class="btn primary" id="aicYes">Allow</button></div></div>`;
+  m.querySelector("#aicMore").onclick = () => { m.querySelector("#aicDetails").classList.remove("hidden"); m.querySelector("#aicMore").remove(); };
   document.body.appendChild(m);
   m.querySelector("#aicNo").onclick = () => { m.remove(); if(onNo) onNo(); };
   m.querySelector("#aicYes").onclick = () => { LSX.set(aiConsentKey(), AI_CONSENT_VERSION); m.remove(); if(then) then(); };
@@ -7341,9 +7405,14 @@ function nativeHaptic(){ try{ if(NP.Haptics) NP.Haptics.impact({ style:"LIGHT" }
 async function nativeSignIn(kind){
   const FA = NP.FirebaseAuthentication;
   if(!FA){ $("authErr").textContent = "Sign-in isn't available in this version of the app. Try email."; return; }
+  $("authErr").textContent = "";
+  if(nativeSignIn.busy) return;
+  nativeSignIn.busy = true;
   try{
+    try{ await FA.signOut(); }catch(e){}
     if(kind === "google"){
       const r = await FA.signInWithGoogle();
+      if(!r || !r.credential || !r.credential.idToken) throw Object.assign(new Error("Google didn't return a sign-in. Please try again."), { code:"auth/internal-error" });
       await fb.auth().signInWithCredential(fb.auth.GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken || null));
     }else{
       const r = await FA.signInWithApple();
@@ -7354,9 +7423,9 @@ async function nativeSignIn(kind){
       if(nm && res.user && !res.user.displayName) try{ await res.user.updateProfile({ displayName:nm }); }catch(e){}
     }
   }catch(e){
-    if(/cancel/i.test(String(e && (e.message || e.code)))){ $("authErr").textContent = "Sign-in was cancelled."; return; }
+    if(/cancel|12501|user denied/i.test(String(e && (e.message || e.code)))){ $("authErr").textContent = "Sign-in was cancelled."; return; }
     Auth.err(e);
-  }
+  }finally{ nativeSignIn.busy = false; }
 }
 
 // Push notifications (Firebase Cloud Messaging). Every phone joins the "all" topic, so you can
@@ -7432,6 +7501,7 @@ window.addEventListener("error", e => { console.warn("error", e.message); });
 new MutationObserver(muts => { for(const m of muts) for(const n of m.addedNodes) if(n.nodeType === 1) labelButtons(n); }).observe(document.body, { childList:true, subtree:true });
 
 Auth.init(onSignedIn).catch(e => {
+  addEventListener("online", () => location.reload(), { once:true });
   $("auth").classList.remove("hidden");
   $("authErr").innerHTML = (navigator.onLine === false ? "You're offline. Reconnect to sign in." : "Sign-in couldn't load. Check your connection, and turn off any ad or script blocker for this site.") + ' <a href="#" id="authReload">Reload</a>';
   const r = $("authReload"); if(r) r.onclick = ev => { ev.preventDefault(); location.reload(); };
