@@ -864,6 +864,33 @@ img,video,iframe,canvas,svg{max-width:100%}
   #aicModal .aic .mb{overflow-y:auto}
   .aic-h{font-size:17px;margin:2px 0 8px}
   .aic-p{font-size:14px;line-height:1.5;color:var(--text2);margin:0 0 6px}
+  /* Welcome swipe-through */
+  .onb{position:fixed;inset:0;z-index:100000;background:var(--bg);display:flex;align-items:stretch;justify-content:center;padding:var(--safe-area-inset-top, env(safe-area-inset-top)) 0 var(--safe-area-inset-bottom, env(safe-area-inset-bottom));animation:fadein .2s}
+  .onb-card{width:min(520px,100%);display:flex;flex-direction:column;overflow:hidden}
+  .onb-track{flex:1;display:flex;transition:transform .32s cubic-bezier(.2,.8,.2,1);min-height:0}
+  .onb-pg{flex:0 0 100%;padding:12vh 28px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+  .onb-pg h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0;color:var(--text)}
+  .onb-pg p{font-size:15.5px;line-height:1.55;color:var(--text2);margin:0}
+  .onb-logo{height:34px;margin-bottom:10px;color:var(--text)}
+  .onb-logo svg{height:100%;width:auto}
+  .onb-tips{display:grid;gap:16px;margin-top:14px}
+  .onb-tips div{display:flex;flex-direction:column;gap:3px}
+  .onb-tips b{font-size:15px;color:var(--text)}
+  .onb-tips span{font-size:14px;line-height:1.5;color:var(--text2)}
+  .onb-more p{font-size:13.5px;margin-top:8px}
+  .onb-trust{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font-size:13.5px;line-height:1.5;color:var(--text2)}
+  .onb-trust svg{flex:none;color:var(--text);margin-top:1px}
+  .onb-dots{display:flex;justify-content:center;gap:7px;padding:10px 0;min-height:27px}
+  .onb-dots i{width:7px;height:7px;border-radius:50%;background:var(--line2);cursor:pointer;transition:background .2s,width .2s}
+  .onb-dots i.on{background:var(--text);width:20px;border-radius:4px}
+  .onb-btns{display:flex;gap:10px;padding:6px 20px 18px;align-items:center}
+  .onb-btns .btn{flex:1;height:50px;border-radius:999px;font-size:15px;justify-content:center;white-space:nowrap;padding:0 14px}
+  .onb-pg .linkbtn{align-self:flex-start;padding:0}
+  .onb-btns .linkbtn{flex:0 0 auto;padding:0 14px;color:var(--text2)}
+  .aic-tips{display:grid;gap:12px;margin:4px 0 2px}
+  .aic-tip{display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:1.45}
+  .aic-tip b{font-size:14.5px;font-weight:600;color:var(--text)}
+  .aic-tip span{color:var(--text2)}
   .aic-more p{font-size:13px;line-height:1.5;color:var(--text2);margin:8px 0 0}
 </style>
 </head>
@@ -7348,32 +7375,73 @@ const AI_PROVIDERS = "Cloudflare Workers AI, Cerebras, Groq, Google (Gemini), Mi
 const AI_CONSENT_VERSION = "2026-11-25";
 function aiConsentKey(){ return "aivx_ai_consent_" + ((S.user && S.user.uid) || "anon"); }
 function aiConsentOk(){ return !NATIVE || LSX.get(aiConsentKey(), "") === AI_CONSENT_VERSION; }
-function askAIConsent(then, onNo){
+// Welcome swipe-through (phone apps). The last page asks permission before anything is sent to AI providers.
+// intro=true right after sign-in shows all pages; later (e.g. after "Not now") only the permission page.
+function askAIConsent(then, onNo, intro){
   // Its own layer (not modal()), so it never closes a screen that's already open, like Build
   const old = $("aicModal"); if(old) old.remove();
-  const m = document.createElement("div"); m.className = "modal"; m.id = "aicModal"; m.style.zIndex = "100000";
-  m.innerHTML = `<div class="box aic"><div class="mb">
-      <h3 class="aic-h">Allow AI services to use your data?</h3>
-      <p class="aic-p">To answer you, AIV X sends your messages, files, photos, voice and saved memories to its AI providers: Cloudflare, Cerebras, Groq, Google (Gemini), Mistral AI, GitHub Models (Microsoft), NVIDIA, OpenRouter, Pollinations (images) and Deepgram (voice). Web searches go to Brave Search, Tavily, Exa, Serper, Wikipedia and Jina Reader.</p>
-      <button class="linkbtn small" id="aicMore">More details</button>
-      <div id="aicDetails" class="hidden aic-more">
-        <p>What's sent: what you type (including in Build, Agents and the AI apps), files, photos and documents you add, voice you dictate and answers you have read aloud, memories and details you saved when they help, what you saved in an AI app when you ask AI about it, and your search words.</p>
-        <p>Dictation may also use your phone's own speech service (Apple or Google). They use it to create your answer. If "Improve AIV X for everyone" is on (Settings, under Memory), some free services, such as Google Gemini, Mistral and some OpenRouter providers, may also use it to improve their models. AIV X never sends your password or payment details.</p>
-        <p>You can change this anytime in Settings, under Account. If you don't allow it, AI features won't work. <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
-      </div>
-    </div>
-    <div class="mf"><button class="btn" id="aicNo">Don't Allow</button><button class="btn primary" id="aicYes">Allow</button></div></div>`;
-  m.querySelector("#aicMore").onclick = () => { m.querySelector("#aicDetails").classList.remove("hidden"); m.querySelector("#aicMore").remove(); };
+  const m = document.createElement("div"); m.id = "aicModal"; m.className = "onb";
+  const logo = (typeof brandSVG === "function") ? brandSVG() : "AIV X";
+  const pages = [];
+  if(intro){
+    pages.push(`<div class="onb-pg"><div class="onb-logo">${logo}</div>
+      <h2>One AI for everything</h2>
+      <p>Chat, create images, and use built-in AI apps for studying, money, fitness, photos and music. They all work together and know you.</p></div>`);
+    pages.push(`<div class="onb-pg">
+      <h2>Build your own AI</h2>
+      <p>Describe an app or an agent in plain words, and AIV X builds it for you.</p>
+      <div class="onb-tips">
+        <div><b>Check important info</b><span>AIV X can make mistakes. Double-check facts, especially about health, money or the law.</span></div>
+        <div><b>Don't share sensitive info</b><span>Avoid passwords, ID numbers or anything you wouldn't want an AI provider to see.</span></div>
+      </div></div>`);
+  }
+  pages.push(`<div class="onb-pg">
+      <h2>Powered by trusted AI partners</h2>
+      <p>To answer you, AIV X sends your messages, files, photos, voice and saved memories to its AI providers: Cloudflare, Cerebras, Groq, Google (Gemini), Mistral AI, Microsoft (GitHub Models), NVIDIA, OpenRouter, Pollinations (images) and Deepgram (voice).</p>
+      <div class="onb-trust"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>We only work with established AI companies whose terms require them to keep your data secure and use it to provide their service. Your data is sent over encrypted connections, and AIV X never sends your password or payment details.</span></div>
+      <button class="linkbtn small" id="aicMore">See details</button>
+      <div id="aicDetails" class="hidden onb-more">
+        <p>What's sent: what you type (including in Build, Agents and the AI apps), files, photos and documents you add, voice you dictate and answers you have read aloud, memories and details you saved when they help, and what you saved in an AI app when you ask AI about it. Web searches send only your search words to Brave Search, Tavily, Exa, Serper, Wikipedia and Jina Reader. Dictation may also use your phone's own speech service (Apple or Google).</p>
+        <p>Providers use it to create your answer. If "Improve AIV X for everyone" is on (Settings, under Memory), some free services, such as Google Gemini, Mistral and some OpenRouter providers, may also use it to improve their models. AIV X never sends your password or payment details. You can turn sharing off anytime in Settings, under Account. If you choose Not now, AI features stay off until you allow them. <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
+      </div></div>`);
+  const last = pages.length - 1;
+  m.innerHTML = `<div class="onb-card">
+      <div class="onb-track" id="onbTrack">${pages.join("")}</div>
+      <div class="onb-dots">${pages.length > 1 ? pages.map((_, k) => `<i data-k="${k}"></i>`).join("") : ""}</div>
+      <div class="onb-btns" id="onbBtns"></div>
+    </div>`;
   document.body.appendChild(m);
-  m.querySelector("#aicNo").onclick = () => { m.remove(); if(onNo) onNo(); };
-  m.querySelector("#aicYes").onclick = () => { LSX.set(aiConsentKey(), AI_CONSENT_VERSION); m.remove(); if(then) then(); };
+  const track = m.querySelector("#onbTrack"), btns = m.querySelector("#onbBtns");
+  let at = 0;
+  const go = k => {
+    at = Math.max(0, Math.min(last, k));
+    track.style.transform = `translateX(${-100 * at}%)`;
+    m.querySelectorAll(".onb-dots i").forEach((d, k2) => d.classList.toggle("on", k2 === at));
+    btns.innerHTML = at < last
+      ? `<button class="linkbtn" id="onbSkip">Skip</button><button class="btn primary" id="onbNext">Next</button>`
+      : `<button class="btn" id="aicNo">Not now</button><button class="btn primary" id="aicYes">Allow and continue</button>`;
+    if(at < last){
+      btns.querySelector("#onbSkip").onclick = () => go(last);
+      btns.querySelector("#onbNext").onclick = () => go(at + 1);
+    }else{
+      btns.querySelector("#aicNo").onclick = () => { m.remove(); if(onNo) onNo(); };
+      btns.querySelector("#aicYes").onclick = () => { LSX.set(aiConsentKey(), AI_CONSENT_VERSION); m.remove(); if(then) then(); };
+    }
+  };
+  m.querySelectorAll(".onb-dots i").forEach(d => d.onclick = () => go(+d.dataset.k));
+  // swipe left and right
+  let x0 = null;
+  track.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive:true });
+  track.addEventListener("touchend", e => { if(x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if(Math.abs(dx) > 40) go(at + (dx < 0 ? 1 : -1)); });
+  m.querySelector("#aicMore").onclick = () => { m.querySelector("#aicDetails").classList.remove("hidden"); m.querySelector("#aicMore").remove(); };
+  go(0);
 }
 // Resolves true once the person allows AI, false if they choose "Not now"
 let aiConsentWait = null;
-function needAIConsent(){
+function needAIConsent(intro){
   if(aiConsentOk()) return Promise.resolve(true);
   if(aiConsentWait) return aiConsentWait;
-  aiConsentWait = new Promise(res => askAIConsent(() => { aiConsentWait = null; res(true); }, () => { aiConsentWait = null; res(false); }));
+  aiConsentWait = new Promise(res => askAIConsent(() => { aiConsentWait = null; res(true); }, () => { aiConsentWait = null; res(false); }, intro));
   return aiConsentWait;
 }
 const AI_DECLINED = "AI features need your OK first. Tap Allow on the AI data prompt to use them.";
@@ -7381,7 +7449,7 @@ const AI_DECLINED = "AI features need your OK first. Tap Allow on the AI data pr
 function aiConsentAfterSignIn(){
   if(!NATIVE || aiConsentOk()) return;
   let tries = 0;
-  const go = () => { if($("cAgree") && tries++ < 1200){ setTimeout(go, 500); return; } needAIConsent(); };
+  const go = () => { if($("cAgree") && tries++ < 1200){ setTimeout(go, 500); return; } needAIConsent(true); };
   setTimeout(go, 800);
 }
 
