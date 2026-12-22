@@ -7187,7 +7187,7 @@ function drawSettings(sec){
   if(sec === "account"){
     const u = S.user;
     b.innerHTML = `<div class="set-row"><div class="lt">Signed in with<small>${esc(u.email || u.phone || "—")}</small></div><span>${esc({ "google.com":"Google", "apple.com":"Apple", phone:"Phone", password:"Email" }[u.provider] || u.provider || "")}</span></div>
-${NATIVE ? `<div class="set-row"><div class="lt">Sharing with AI services<small>${aiConsentOk() ? "Allowed. AIV X sends your messages, files and voice to its AI services to answer you." : "Not allowed. AI features are off until you allow it."}</small></div><button class="btn sm" id="aAI">${aiConsentOk() ? "Turn off" : "Review"}</button></div>` : ""}
+${NATIVE && PLATFORM === "ios" ? `<div class="set-row"><div class="lt">Sharing with AI services<small>${aiConsentOk() ? "Allowed. AIV X sends your messages, files and voice to its AI services to answer you." : "Not allowed. AI features are off until you allow it."}</small></div><button class="btn sm" id="aAI">${aiConsentOk() ? "Turn off" : "Review"}</button></div>` : ""}
       <div class="set-row"><div class="lt">Export my data<small>Chats, memories, and library as a JSON file.</small></div><button class="btn sm" id="aExp">Export</button></div>
       <div class="set-row"><div class="lt">Terms and privacy<small>How AIV X works, what it stores, and your rights.</small></div><span><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span></div>
       <div class="set-row"><div class="lt">Delete my account<small>Permanently deletes your chats, memories, library, app data, settings, and sign-in account.</small></div><button class="btn danger sm" id="aDel">Delete</button></div>
@@ -7374,7 +7374,8 @@ if(NO_PAY){
 const AI_PROVIDERS = "Cloudflare Workers AI, Cerebras, Groq, Google (Gemini), Mistral AI, GitHub Models (Microsoft), NVIDIA, OpenRouter, Pollinations and Deepgram";
 const AI_CONSENT_VERSION = "2026-11-25";
 function aiConsentKey(){ return "aivx_ai_consent_" + ((S.user && S.user.uid) || "anon"); }
-function aiConsentOk(){ return !NATIVE || LSX.get(aiConsentKey(), "") === AI_CONSENT_VERSION; }
+// Only the iPhone app asks first (App Store guideline 5.1.2). Android and the website use the Terms and Privacy Policy.
+function aiConsentOk(){ return !NATIVE || PLATFORM !== "ios" || LSX.get(aiConsentKey(), "") === AI_CONSENT_VERSION; }
 // Welcome swipe-through (phone apps). The last page asks permission before anything is sent to AI providers.
 // intro=true right after sign-in shows all pages; later (e.g. after "Not now") only the permission page.
 function askAIConsent(then, onNo, intro){
